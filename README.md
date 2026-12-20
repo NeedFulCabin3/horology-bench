@@ -2,7 +2,7 @@
 
 A single-file browser archive for indexing historical mechanical watch calibres, simulating escapement beat rates, and recording bench inspection notes—all without a build step, bundler, or backend server.
 
-Built originally as Practical No. 10, this project skips generic dashboard templates in favor of a broadsheet layout modeled after printed archival ledgers: warm paper tones (`#EFECE4`), sharp `0px` corners, flat ink rules (`#1C1B18`), and tabular monospace figures.
+This project skips generic dashboard templates in favor of a broadsheet layout modeled after printed archival ledgers: warm paper tones (`#EFECE4`), sharp `0px` corners, flat ink rules (`#1C1B18`), and tabular monospace figures.
 
 ---
 
