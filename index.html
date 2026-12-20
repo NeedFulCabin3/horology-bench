@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calibre Ledger: An Archival Horology Index</title>
+  <!-- Google Fonts: Playfair Display, Source Serif 4, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================================
+       ARCHIVAL DESIGN TOKENS & STRICT RESET
+       No pure white, no shadows, no border radius, no gradients, no animations.
+       ========================================================================= */
+    :root {
+      --bg-paper: #EFECE4;
+      --bg-stone: #E5E0D5;
+      --ink-primary: #1C1B18;
+      --ink-muted: #57534B;
+      --accent-oxblood: #7A2E22;
+      --rule-heavy: #1C1B18;
+      --rule-light: #C8C1B2;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body: 'Source Serif 4', Georgia, serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+      box-shadow: none !important;
+    }
+
+    html {
+      scroll-behavior: auto;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      min-height: 100vh;
+    }
+
+    /* Typography Hierarchy */
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.15;
+      color: var(--ink-primary);
+    }
+
+    p {
+      margin: 0 0 1rem 0;
+    }
+
+    a {
+      color: var(--ink-primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--accent-oxblood);
+      text-decoration: underline;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .muted {
+      color: var(--ink-muted);
+    }
+
+    .accent {
+      color: var(--accent-oxblood);
+    }
+
+    /* Container */
+    .ledger-container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    @media (min-width: 768px) {
+      .ledger-container {
+        padding: 0 36px;
+      }
+    }
+
+    /* =========================================================================
+       1. BROADSHEET MASTHEAD & NAVIGATION
+       ========================================================================= */
+    .masthead {
+      border-bottom: 1px solid var(--rule-heavy);
+      padding-top: 18px;
+      padding-bottom: 0;
+    }
+
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule-light);
+    }
+
+    .masthead-title-row {
+      padding: 24px 0 20px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .masthead-title {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    .masthead-subtitle {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--rule-heavy);
+      gap: 0;
+    }
+
+    .nav-link {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 12px 18px;
+      border-right: 1px solid var(--rule-light);
+      color: var(--ink-primary);
+      display: inline-block;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      background-color: var(--ink-primary);
+      color: var(--bg-paper);
+      text-decoration: none;
+    }
+
+    .nav-saved-count {
+      color: var(--accent-oxblood);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .nav-link:hover .nav-saved-count,
+    .nav-link.active .nav-saved-count {
+      color: var(--bg-stone);
+    }
+
+    /* =========================================================================
+       2. ASYMMETRIC TWO-COLUMN EDITORIAL LEAD
+       ========================================================================= */
+    .editorial-lead {
+      display: grid;
+      grid-template-columns: 1fr;
+      border-bottom: 1px solid var(--rule-heavy);
+    }
+
+    @media (min-width: 860px) {
+      .editorial-lead {
+        grid-template-columns: 1.65fr 1fr;
+      }
+    }
+
+    .lead-prose {
+      padding: 32px 0;
+    }
+
+    @media (min-width: 860px) {
+      .lead-prose {
+        padding: 36px 36px 36px 0;
+        border-right: 1px solid var(--rule-heavy);
+      }
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-oxblood);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .lead-heading {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      margin-bottom: 16px;
+    }
+
+    .lead-body {
+      font-size: 1.05rem;
+      max-width: 65ch;
+      color: var(--ink-primary);
+    }
+
+    .lead-metrics {
+      padding: 24px 0 32px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media (min-width: 860px) {
+      .lead-metrics {
+        padding: 36px 0 36px 36px;
+      }
+    }
+
+    .metrics-strip {
+      border-top: 1px solid var(--rule-heavy);
+      border-bottom: 1px solid var(--rule-heavy);
+    }
+
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--rule-light);
+    }
+
+    .metric-row:last-child {
+      border-bottom: none;
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .lead-note {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin-top: 18px;
+      font-style: italic;
+    }
+
+    /* =========================================================================
+       SECTION SPACING & HEADERS
+       ========================================================================= */
+    .ledger-section {
+      padding: 40px 0;
+      border-bottom: 1px solid var(--rule-heavy);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule-light);
+    }
+
+    .section-title {
+      font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+    }
+
+    /* =========================================================================
+       3. SPECIMEN LEDGER CONTROLS & TABLE
+       ========================================================================= */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      background-color: var(--bg-stone);
+      border: 1px solid var(--rule-heavy);
+      padding: 12px 16px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-flat {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 8px 12px;
+      border: 1px solid var(--rule-heavy);
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .btn-flat:hover {
+      background-color: var(--ink-primary);
+      color: var(--bg-paper);
+    }
+
+    .btn-flat.active {
+      background-color: var(--accent-oxblood);
+      border-color: var(--accent-oxblood);
+      color: var(--bg-paper);
+    }
+
+    .search-input {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 8px 12px;
+      border: 1px solid var(--rule-heavy);
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      min-width: 220px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .search-input:focus {
+      outline: 1px solid var(--accent-oxblood);
+      border-color: var(--accent-oxblood);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--rule-heavy);
+    }
+
+    table.specimen-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 680px;
+    }
+
+    table.specimen-table thead {
+      background-color: var(--bg-stone);
+      border-bottom: 1px solid var(--rule-heavy);
+    }
+
+    table.specimen-table th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 12px 14px;
+      border-right: 1px solid var(--rule-light);
+      color: var(--ink-primary);
+      user-select: none;
+    }
+
+    table.specimen-table th.sortable {
+      cursor: pointer;
+    }
+
+    table.specimen-table th.sortable:hover {
+      background-color: var(--ink-primary);
+      color: var(--bg-paper);
+    }
+
+    table.specimen-table th:last-child,
+    table.specimen-table td:last-child {
+      border-right: none;
+    }
+
+    table.specimen-table tbody tr {
+      border-bottom: 1px solid var(--rule-light);
+      background-color: var(--bg-paper);
+      cursor: pointer;
+    }
+
+    table.specimen-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    table.specimen-table tbody tr:hover {
+      background-color: var(--bg-stone);
+    }
+
+    table.specimen-table tbody tr.row-saved td:first-child {
+      color: var(--accent-oxblood);
+      font-weight: 600;
+    }
+
+    table.specimen-table td {
+      padding: 14px;
+      font-size: 0.95rem;
+      border-right: 1px solid var(--rule-light);
+      vertical-align: middle;
+    }
+
+    table.specimen-table td.mono-cell {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .sort-indicator {
+      margin-left: 4px;
+      font-size: 10px;
+      color: var(--accent-oxblood);
+    }
+
+    th.sortable:hover .sort-indicator {
+      color: var(--bg-paper);
+    }
+
+    /* Flat Understated Skeleton Loaders */
+    .skeleton-row td {
+      padding: 16px 14px;
+      cursor: default !important;
+    }
+
+    .skeleton-bar {
+      display: block;
+      height: 12px;
+      background-color: var(--rule-light);
+      width: 78%;
+    }
+
+    .skeleton-bar.short {
+      width: 45%;
+    }
+
+    .skeleton-bar.long {
+      width: 92%;
+    }
+
+    .empty-state {
+      padding: 36px 16px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      background-color: var(--bg-paper);
+    }
+
+    /* =========================================================================
+       4. INTERACTIVE CALIBRE LAB (WORKING DEMO)
+       ========================================================================= */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      border: 1px solid var(--rule-heavy);
+      background-color: var(--bg-paper);
+    }
+
+    @media (min-width: 820px) {
+      .lab-grid {
+        grid-template-columns: 1.15fr 1fr;
+      }
+    }
+
+    .lab-controls-panel {
+      padding: 24px;
+      border-bottom: 1px solid var(--rule-heavy);
+    }
+
+    @media (min-width: 820px) {
+      .lab-controls-panel {
+        border-bottom: none;
+        border-right: 1px solid var(--rule-heavy);
+      }
+    }
+
+    .field-block {
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .vph-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .drift-control-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      max-width: 260px;
+      height: 1px;
+      background: var(--rule-heavy);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 20px;
+      background: var(--accent-oxblood);
+      border: 1px solid var(--rule-heavy);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 20px;
+      background: var(--accent-oxblood);
+      border: 1px solid var(--rule-heavy);
+      cursor: pointer;
+    }
+
+    .number-input {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid var(--rule-heavy);
+      background-color: var(--bg-stone);
+      color: var(--ink-primary);
+      width: 90px;
+    }
+
+    .telemetry-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1px solid var(--rule-heavy);
+      margin-top: 18px;
+    }
+
+    .telemetry-table td {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rule-light);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .telemetry-table td:last-child {
+      text-align: right;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .lab-visual-panel {
+      padding: 24px;
+      background-color: var(--bg-stone);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .svg-stage {
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px auto;
+    }
+
+    .lab-caption {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* =========================================================================
+       5. CLIENT-SIDE SERVICE LOG & FORM
+       ========================================================================= */
+    .log-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    @media (min-width: 860px) {
+      .log-layout {
+        grid-template-columns: 1fr 1.35fr;
+      }
+    }
+
+    .form-box {
+      border: 1px solid var(--rule-heavy);
+      background-color: var(--bg-stone);
+      padding: 24px;
+    }
+
+    .text-input, .select-input, .textarea-input {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 9px 10px;
+      border: 1px solid var(--rule-heavy);
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+    }
+
+    .textarea-input {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    .field-error {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-oxblood);
+      margin-top: 4px;
+      display: none;
+    }
+
+    .field-error.visible {
+      display: block;
+    }
+
+    .btn-submit {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 12px;
+      border: 1px solid var(--rule-heavy);
+      background-color: var(--ink-primary);
+      color: var(--bg-paper);
+      cursor: pointer;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--accent-oxblood);
+      border-color: var(--accent-oxblood);
+    }
+
+    .form-status {
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent-oxblood);
+      min-height: 16px;
+    }
+
+    .log-list {
+      border: 1px solid var(--rule-heavy);
+      background-color: var(--bg-paper);
+    }
+
+    .log-item {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--rule-light);
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+    }
+
+    .log-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .log-item-ref {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-oxblood);
+    }
+
+    .log-item-date {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .log-item-note {
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    /* =========================================================================
+       6. FOOTER
+       ========================================================================= */
+    .archive-footer {
+      padding: 32px 0 48px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .footer-colophon {
+      max-width: 560px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .footer-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-primary);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .footer-link-btn:hover {
+      color: var(--accent-oxblood);
+    }
+
+    /* =========================================================================
+       7. SHARP-EDGED ARCHIVAL MODALS (DOSSIER, SAVED, TOS, PRIVACY)
+       ========================================================================= */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(28, 27, 24, 0.72);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background-color: var(--bg-paper);
+      border: 1px solid var(--rule-heavy);
+      width: 100%;
+      max-width: 660px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--rule-heavy);
+      background-color: var(--bg-stone);
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+    }
+
+    .modal-close {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      border: 1px solid var(--rule-heavy);
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background-color: var(--ink-primary);
+      color: var(--bg-paper);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-top: 1px solid var(--rule-heavy);
+      border-left: 1px solid var(--rule-heavy);
+      margin-bottom: 20px;
+    }
+
+    .dossier-cell {
+      padding: 12px 14px;
+      border-right: 1px solid var(--rule-heavy);
+      border-bottom: 1px solid var(--rule-heavy);
+    }
+
+    .dossier-cell-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .dossier-cell-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule-light);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ledger-container">
+
+    <!-- 1. BROADSHEET MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <span>Vol. X, No. 10 &middot; Client-Side DOM Edition</span>
+        <span>Practical No. 10: HTML, CSS &amp; JavaScript</span>
+        <span id="live-clock">UTC --:--:--</span>
+      </div>
+      <div class="masthead-title-row">
+        <div>
+          <h1 class="masthead-title">Calibre Ledger</h1>
+          <div class="masthead-subtitle">An Archival Horology Index &amp; Mechanical Timing Reference</div>
+        </div>
+        <div class="mono muted" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;">
+          Catalogued Specimens: 1948 to 1986
+        </div>
+      </div>
+      <nav class="nav-bar" aria-label="Primary Navigation">
+        <a href="#index-section" class="nav-link active">01. Index</a>
+        <a href="#lab-section" class="nav-link">02. Calibre Lab</a>
+        <a href="#log-section" class="nav-link">03. Log Entry</a>
+        <button type="button" id="open-saved-btn" class="nav-link" style="background:none; border-top:none; border-bottom:none; border-left:none; cursor:pointer;">
+          04. Saved<span class="nav-saved-count" id="nav-saved-count">[0]</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- 2. ASYMMETRIC TWO-COLUMN EDITORIAL LEAD -->
+    <section class="editorial-lead">
+      <div class="lead-prose">
+        <span class="section-kicker">Editorial Dispatch</span>
+        <h2 class="lead-heading">Documenting mechanical escapements, beat rates, and archival service records.</h2>
+        <p class="lead-body">
+          This interactive ledger catalogs eight historically significant mechanical watch calibres across chronograph, diver, field, and dress classifications. Built strictly with semantic HTML, structured CSS rules, and vanilla client-side JavaScript, all filtering, sorting, oscillation calculations, and dossier persistence execute directly within the browser Document Object Model.
+        </p>
+        <p class="lead-body" style="margin-bottom:0;">
+          Select any row in the specimen index below to inspect its technical dossier and save it to your local reading list. Use the Calibre Lab to model balance-wheel oscillation frequencies and daily rate drift in real time.
+        </p>
+      </div>
+      <aside class="lead-metrics" aria-label="Live Archive Metrics">
+        <div>
+          <span class="section-kicker">Live DOM Telemetry</span>
+          <div class="metrics-strip">
+            <div class="metric-row">
+              <span class="metric-label">Total Specimens</span>
+              <span class="metric-value" id="metric-total">8</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Active Filter</span>
+              <span class="metric-value" id="metric-filter" style="font-size: 1rem;">All</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Visible Rows</span>
+              <span class="metric-value" id="metric-visible">8</span>
+            </div>
+            <div class="metric-row">
+              <span class="metric-label">Saved Dossiers</span>
+              <span class="metric-value accent" id="metric-saved">0</span>
+            </div>
+          </div>
+        </div>
+        <p class="lead-note">State synchronized via localStorage. No external database required.</p>
+      </aside>
+    </section>
+
+    <!-- 3. FILTERABLE & SORTABLE SPECIMEN LEDGER -->
+    <section id="index-section" class="ledger-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Section 01</span>
+          <h2 class="section-title">Archival Specimen Ledger</h2>
+        </div>
+        <span class="mono muted" style="font-size: 11px;">Click column headers to sort &middot; Click any row for dossier</span>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filter-group" id="category-filters" role="group" aria-label="Filter by category">
+          <button type="button" class="btn-flat active" data-category="All">All</button>
+          <button type="button" class="btn-flat" data-category="Chronograph">Chronograph</button>
+          <button type="button" class="btn-flat" data-category="Diver">Diver</button>
+          <button type="button" class="btn-flat" data-category="Field">Field</button>
+          <button type="button" class="btn-flat" data-category="Dress">Dress</button>
+        </div>
+        <input type="text" id="ledger-search" class="search-input" placeholder="Search reference, origin, calibre..." aria-label="Search specimens">
+      </div>
+
+      <div class="table-wrap">
+        <table class="specimen-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="ref">Reference <span class="sort-indicator" id="sort-ref"></span></th>
+              <th class="sortable" data-sort="origin">Origin <span class="sort-indicator" id="sort-origin"></span></th>
+              <th class="sortable" data-sort="type">Type <span class="sort-indicator" id="sort-type"></span></th>
+              <th class="sortable" data-sort="vph">Frequency (vph) <span class="sort-indicator" id="sort-vph"></span></th>
+              <th class="sortable" data-sort="reserve">Power Reserve (hrs) <span class="sort-indicator" id="sort-reserve"></span></th>
+              <th class="sortable" data-sort="year">Year <span class="sort-indicator" id="sort-year"></span></th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody">
+            <!-- Populated via JavaScript with initial skeleton loader -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE CALIBRE LAB (WORKING DEMO) -->
+    <section id="lab-section" class="ledger-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Section 02 &middot; Interactive Demo</span>
+          <h2 class="section-title">Mechanical Movement Beat Rate &amp; Accuracy Calculator</h2>
+        </div>
+        <span class="mono muted" style="font-size: 11px;">Driven by requestAnimationFrame &amp; inline SVG</span>
+      </div>
+
+      <div class="lab-grid">
+        <div class="lab-controls-panel">
+          <div class="field-block">
+            <span class="field-label">Select Movement Frequency (Vibrations Per Hour)</span>
+            <div class="vph-buttons" id="vph-selector">
+              <button type="button" class="btn-flat" data-vph="18000">18,000 vph</button>
+              <button type="button" class="btn-flat" data-vph="21600">21,600 vph</button>
+              <button type="button" class="btn-flat active" data-vph="28800">28,800 vph</button>
+              <button type="button" class="btn-flat" data-vph="36000">36,000 vph</button>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label for="drift-range" class="field-label">Daily Rate Deviation (Seconds per Day)</label>
+            <div class="drift-control-row">
+              <input type="range" id="drift-range" min="-30" max="30" step="0.5" value="2">
+              <input type="number" id="drift-input" class="number-input" min="-120" max="120" step="0.5" value="2" aria-label="Daily deviation in seconds">
+              <span class="mono muted" style="font-size: 11px;">sec / day</span>
+            </div>
+          </div>
+
+          <table class="telemetry-table" aria-label="Calculated Timing Telemetry">
+            <tbody>
+              <tr>
+                <td>Frequency (Hertz)</td>
+                <td id="tel-hz">4.00 Hz</td>
+              </tr>
+              <tr>
+                <td>Beats Per Second</td>
+                <td id="tel-bps">8.0 beats/sec</td>
+              </tr>
+              <tr>
+                <td>Tick Interval</td>
+                <td id="tel-ms">125.00 ms</td>
+              </tr>
+              <tr>
+                <td>Weekly Cumulative Drift (7 Days)</td>
+                <td id="tel-week">+14.0 sec</td>
+              </tr>
+              <tr>
+                <td>Monthly Cumulative Drift (30 Days)</td>
+                <td id="tel-month">+60.0 sec</td>
+              </tr>
+              <tr>
+                <td>COSC Chronometer Status (-4/+6 s/d)</td>
+                <td id="tel-cosc" class="accent">Within Tolerance</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lab-visual-panel">
+          <span class="section-kicker" style="margin-bottom: 4px;">Live Escapement Oscillation</span>
+          <div class="svg-stage">
+            <svg viewBox="0 0 240 240" width="240" height="240" aria-label="Balance wheel oscillation diagram">
+              <!-- Outer dial reference ticks -->
+              <circle cx="120" cy="120" r="108" fill="none" stroke="#C8C1B2" stroke-width="1"></circle>
+              <circle cx="120" cy="120" r="98" fill="none" stroke="#1C1B18" stroke-width="1"></circle>
+              <!-- Amplitude markers at top and bottom -->
+              <line x1="120" y1="8" x2="120" y2="26" stroke="#7A2E22" stroke-width="1"></line>
+              <line x1="120" y1="214" x2="120" y2="232" stroke="#1C1B18" stroke-width="1"></line>
+              <line x1="8" y1="120" x2="26" y2="120" stroke="#C8C1B2" stroke-width="1"></line>
+              <line x1="214" y1="120" x2="232" y2="120" stroke="#C8C1B2" stroke-width="1"></line>
+
+              <!-- Rotating Balance Wheel Group -->
+              <g id="balance-wheel-group" transform="rotate(0 120 120)">
+                <circle cx="120" cy="120" r="72" fill="none" stroke="#1C1B18" stroke-width="1.25"></circle>
+                <circle cx="120" cy="120" r="64" fill="none" stroke="#57534B" stroke-width="1"></circle>
+                <!-- Three spokes -->
+                <line x1="120" y1="48" x2="120" y2="192" stroke="#1C1B18" stroke-width="1"></line>
+                <line x1="57" y1="84" x2="183" y2="156" stroke="#1C1B18" stroke-width="1"></line>
+                <line x1="183" y1="84" x2="57" y2="156" stroke="#1C1B18" stroke-width="1"></line>
+                <!-- Poising weights on rim -->
+                <rect x="117" y="42" width="6" height="6" fill="#7A2E22"></rect>
+                <rect x="117" y="192" width="6" height="6" fill="#1C1B18"></rect>
+                <rect x="49" y="117" width="6" height="6" fill="#1C1B18"></rect>
+                <rect x="185" y="117" width="6" height="6" fill="#1C1B18"></rect>
+                <!-- Inner hairspring spiral (schematic concentric line) -->
+                <circle cx="120" cy="120" r="24" fill="none" stroke="#7A2E22" stroke-width="1"></circle>
+                <circle cx="120" cy="120" r="14" fill="none" stroke="#7A2E22" stroke-width="1"></circle>
+              </g>
+
+              <!-- Fixed balance cock jewel center -->
+              <circle cx="120" cy="120" r="5" fill="#7A2E22" stroke="#1C1B18" stroke-width="1"></circle>
+            </svg>
+          </div>
+          <div class="lab-caption" id="lab-svg-caption">28,800 vph &middot; 8.0 semi-oscillations per second</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CLIENT-SIDE SERVICE LOG FORM -->
+    <section id="log-section" class="ledger-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Section 03 &middot; Form Validation &amp; Storage</span>
+          <h2 class="section-title">Bench Inspection &amp; Service Log</h2>
+        </div>
+        <span class="mono muted" style="font-size: 11px;">Inline validation &middot; Persisted in localStorage</span>
+      </div>
+
+      <div class="log-layout">
+        <form id="service-log-form" class="form-box" novalidate>
+          <div class="field-block">
+            <label for="log-ref" class="field-label">Specimen Reference *</label>
+            <input type="text" id="log-ref" class="text-input" placeholder="e.g. Lemania 2310 / Cal. 321">
+            <div class="field-error" id="err-ref">Reference identifier is required (min 3 characters).</div>
+          </div>
+
+          <div class="field-block">
+            <label for="log-category" class="field-label">Inspection Type *</label>
+            <select id="log-category" class="select-input">
+              <option value="">Select classification...</option>
+              <option value="Timing Check">Timing Check</option>
+              <option value="Lubrication Service">Lubrication Service</option>
+              <option value="Mainspring Replacement">Mainspring Replacement</option>
+              <option value="Archival Note">Archival Note</option>
+            </select>
+            <div class="field-error" id="err-category">Please select an inspection classification.</div>
+          </div>
+
+          <div class="field-block">
+            <label for="log-notes" class="field-label">Bench Observation *</label>
+            <textarea id="log-notes" class="textarea-input" placeholder="Record measured amplitude, beat error, or caseback remarks..."></textarea>
+            <div class="field-error" id="err-notes">Observation note must be at least 10 characters long.</div>
+          </div>
+
+          <button type="submit" class="btn-submit">Record Entry in Ledger</button>
+          <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+        </form>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span class="field-label" style="margin:0;">Recorded Inspection Entries (<span id="log-count">0</span>)</span>
+            <button type="button" id="clear-logs-btn" class="footer-link-btn">Reset Custom Entries</button>
+          </div>
+          <div class="log-list" id="log-list">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FOOTER WITH COLOPHON, TOS & PRIVACY POLICY -->
+    <footer class="archive-footer">
+      <div class="footer-colophon">
+        <strong style="color: var(--ink-primary); font-family: var(--font-display); font-size: 1.05rem;">Archive Colophon</strong><br>
+        Calibre Ledger is a self-contained front-end engineering exercise prepared for Practical No. 10. Typeset in Playfair Display, Source Serif 4, and IBM Plex Mono on warm archival paper (#EFECE4).
+      </div>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" id="open-tos-btn">Terms of Service</button>
+        <button type="button" class="footer-link-btn" id="open-privacy-btn">Privacy Policy</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- MODAL: SPECIMEN DOSSIER -->
+  <div class="modal-overlay" id="dossier-modal" role="dialog" aria-modal="true" aria-labelledby="dossier-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="dossier-title">Specimen Dossier</h3>
+        <button type="button" class="modal-close" data-close="dossier-modal">Close [Esc]</button>
+      </div>
+      <div class="modal-body" id="dossier-body">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SAVED READING LIST -->
+  <div class="modal-overlay" id="saved-modal" role="dialog" aria-modal="true" aria-labelledby="saved-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="saved-title">Saved Reading List</h3>
+        <button type="button" class="modal-close" data-close="saved-modal">Close [Esc]</button>
+      </div>
+      <div class="modal-body" id="saved-body">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TERMS OF SERVICE -->
+  <div class="modal-overlay" id="tos-modal" role="dialog" aria-modal="true" aria-labelledby="tos-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="tos-title">Terms of Service</h3>
+        <button type="button" class="modal-close" data-close="tos-modal">Close [Esc]</button>
+      </div>
+      <div class="modal-body">
+        <p class="mono muted" style="font-size:11px; text-transform:uppercase;">Effective Date: Academic Session 2026</p>
+        <p><strong>1. Educational Purpose.</strong> Calibre Ledger is provided strictly as a front-end web development demonstration illustrating semantic HTML5 structure, CSS layout systems, and client-side JavaScript DOM manipulation.</p>
+        <p><strong>2. Reference Data.</strong> Horological specifications listed in the specimen ledger represent historical mechanical calibres compiled for educational indexing. Calculations performed in the Calibre Lab are mathematical approximations intended for timing study.</p>
+        <p><strong>3. Client-Side Storage.</strong> Saved dossiers and bench inspection logs are stored exclusively within your local browser via the Web Storage API (localStorage). Clearing your browser cache will reset these records to their archival defaults.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PRIVACY POLICY -->
+  <div class="modal-overlay" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="privacy-title">Privacy Policy</h3>
+        <button type="button" class="modal-close" data-close="privacy-modal">Close [Esc]</button>
+      </div>
+      <div class="modal-body">
+        <p class="mono muted" style="font-size:11px; text-transform:uppercase;">Zero-Telemetry Notice</p>
+        <p><strong>1. Data Collection.</strong> This single-file application collects zero personal data, sets no tracking cookies, and transmits no form submissions to any remote server.</p>
+        <p><strong>2. Local Persistence.</strong> All user interactions such as saved reading list items and bench log entries remain strictly on your device inside browser localStorage under keys prefixed with <code>calibre_ledger_</code>.</p>
+        <p><strong>3. Third-Party Resources.</strong> This document loads only typographic stylesheets from Google Fonts to render Playfair Display, Source Serif 4, and IBM Plex Mono.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         ARCHIVAL SPECIMEN DATASET (8 Authentic Mechanical Calibres)
+         ========================================================================= */
+      const SPECIMENS = [
+        {
+          id: 'cal-321',
+          ref: 'Lemania 2310 / Cal. 321',
+          origin: 'Le Sentier, CH',
+          type: 'Chronograph',
+          vph: 18000,
+          reserve: 44,
+          year: 1942,
+          jewels: 17,
+          diameter: '27.0 mm',
+          notes: 'Column-wheel lateral-clutch chronograph with Breguet overcoil hairspring. Revered for its tactile pusher feel and symmetrical bridge architecture.'
+        },
+        {
+          id: 'cal-elprimero',
+          ref: 'Zenith El Primero 3019 PHC',
+          origin: 'Le Locle, CH',
+          type: 'Chronograph',
+          vph: 36000,
+          reserve: 50,
+          year: 1969,
+          jewels: 31,
+          diameter: '30.0 mm',
+          notes: 'Integrated high-beat automatic chronograph capable of measuring elapsed time to one-tenth of a second using a dry-lubricated escapement.'
+        },
+        {
+          id: 'cal-1570',
+          ref: 'Rolex Calibre 1570',
+          origin: 'Bienne, CH',
+          type: 'Diver',
+          vph: 19800,
+          reserve: 48,
+          year: 1965,
+          jewels: 26,
+          diameter: '28.5 mm',
+          notes: 'Chronometer-grade automatic calibre equipped with a free-sprung Microstella balance and Breguet overcoil. Known for decades of field durability.'
+        },
+        {
+          id: 'cal-62mas',
+          ref: 'Seiko Calibre 6217A',
+          origin: 'Suwa, JP',
+          type: 'Diver',
+          vph: 18000,
+          reserve: 42,
+          year: 1965,
+          jewels: 17,
+          diameter: '27.4 mm',
+          notes: 'Early Japanese diver movement fitted with Diashock protection and bidirectional Magic Lever winding. Slow beat rate provides generous service longevity.'
+        },
+        {
+          id: 'cal-eta2801',
+          ref: 'ETA 2801-2',
+          origin: 'Grenchen, CH',
+          type: 'Field',
+          vph: 28800,
+          reserve: 42,
+          year: 1982,
+          jewels: 17,
+          diameter: '25.6 mm',
+          notes: 'Manual-wind hacking movement derived from the 2824 architecture without automatic winding gear. Slim profile favored in military specification field watches.'
+        },
+        {
+          id: 'cal-4s15',
+          ref: 'Seiko Calibre 4S15',
+          origin: 'Morioka, JP',
+          type: 'Field',
+          vph: 28800,
+          reserve: 40,
+          year: 1992,
+          jewels: 25,
+          diameter: '25.6 mm',
+          notes: 'High-grade evolution of the historic 52-series calibre featuring a Spron 510 mainspring and refined shock-resistant balance assembly.'
+        },
+        {
+          id: 'cal-peseux',
+          ref: 'Peseux / ETA 7001',
+          origin: 'Neuchatel, CH',
+          type: 'Dress',
+          vph: 21600,
+          reserve: 42,
+          year: 1971,
+          jewels: 17,
+          diameter: '23.3 mm',
+          notes: 'Ultra-thin 2.5 mm hand-wound calibre designed for compact dress cases. Straight-line gear train and classic Geneva-striped bridges.'
+        },
+        {
+          id: 'cal-2120',
+          ref: 'Jaeger-LeCoultre Cal. 920',
+          origin: 'Le Sentier, CH',
+          type: 'Dress',
+          vph: 19800,
+          reserve: 40,
+          year: 1967,
+          jewels: 36,
+          diameter: '28.0 mm',
+          notes: 'Remarkably thin full-rotor automatic movement measuring 2.45 mm in height, supported by a peripheral beryllium track riding on four ruby rollers.'
+        }
+      ];
+
+      const DEFAULT_LOGS = [
+        {
+          id: 'seed-1',
+          ref: 'Lemania 2310 / Cal. 321',
+          category: 'Timing Check',
+          date: '2026-11-12',
+          notes: 'Dial up rate measured at +3.2 s/d with 284 degrees amplitude and 0.2 ms beat error. Clean escapement action across all positions.'
+        },
+        {
+          id: 'seed-2',
+          ref: 'Peseux / ETA 7001',
+          category: 'Lubrication Service',
+          date: '2026-11-28',
+          notes: 'Disassembled barrel and train wheels, ultrasonic bath completed, pallet stones dressed with Moebius 9415.'
+        }
+      ];
+
+      /* =========================================================================
+         APPLICATION STATE & LOCAL STORAGE HELPERS
+         ========================================================================= */
+      const STORAGE_SAVED_KEY = 'calibre_ledger_saved_ids';
+      const STORAGE_LOGS_KEY = 'calibre_ledger_service_logs';
+
+      let state = {
+        category: 'All',
+        search: '',
+        sortField: 'year',
+        sortDir: 'asc',
+        savedIds: loadJSON(STORAGE_SAVED_KEY, []),
+        logs: loadJSON(STORAGE_LOGS_KEY, DEFAULT_LOGS),
+        vph: 28800,
+        drift: 2
+      };
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          /* Ignore storage quota errors in restricted frames */
+        }
+      }
+
+      /* =========================================================================
+         DOM REFERENCES
+         ========================================================================= */
+      const tbody = document.getElementById('ledger-tbody');
+      const searchInput = document.getElementById('ledger-search');
+      const filterButtons = document.querySelectorAll('#category-filters .btn-flat');
+      const sortHeaders = document.querySelectorAll('th.sortable');
+
+      const metricTotal = document.getElementById('metric-total');
+      const metricFilter = document.getElementById('metric-filter');
+      const metricVisible = document.getElementById('metric-visible');
+      const metricSaved = document.getElementById('metric-saved');
+      const navSavedCount = document.getElementById('nav-saved-count');
+
+      /* =========================================================================
+         LIVE UTC CLOCK IN MASTHEAD
+         ========================================================================= */
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getUTCHours()).padStart(2, '0');
+        const mm = String(now.getUTCMinutes()).padStart(2, '0');
+        const ss = String(now.getUTCSeconds()).padStart(2, '0');
+        const el = document.getElementById('live-clock');
+        if (el) el.textContent = `UTC ${hh}:${mm}:${ss}`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      /* =========================================================================
+         SKELETON LOADER & LEDGER RENDERING
+         ========================================================================= */
+      function renderSkeletonRows(count) {
+        let html = '';
+        for (let i = 0; i < count; i++) {
+          html += `
+            <tr class="skeleton-row">
+              <td><span class="skeleton-bar long"></span></td>
+              <td><span class="skeleton-bar"></span></td>
+              <td><span class="skeleton-bar short"></span></td>
+              <td><span class="skeleton-bar short"></span></td>
+              <td><span class="skeleton-bar short"></span></td>
+              <td><span class="skeleton-bar short"></span></td>
+            </tr>`;
+        }
+        tbody.innerHTML = html;
+      }
+
+      function getFilteredSortedSpecimens() {
+        const q = state.search.trim().toLowerCase();
+        const filtered = SPECIMENS.filter((item) => {
+          const matchesCat = state.category === 'All' || item.type === state.category;
+          const matchesSearch = !q ||
+            item.ref.toLowerCase().includes(q) ||
+            item.origin.toLowerCase().includes(q) ||
+            item.type.toLowerCase().includes(q) ||
+            String(item.year).includes(q);
+          return matchesCat && matchesSearch;
+        });
+
+        filtered.sort((a, b) => {
+          const valA = a[state.sortField];
+          const valB = b[state.sortField];
+          if (typeof valA === 'number' && typeof valB === 'number') {
+            return state.sortDir === 'asc' ? valA - valB : valB - valA;
+          }
+          const strA = String(valA).toLowerCase();
+          const strB = String(valB).toLowerCase();
+          if (strA < strB) return state.sortDir === 'asc' ? -1 : 1;
+          if (strA > strB) return state.sortDir === 'asc' ? 1 : -1;
+          return 0;
+        });
+
+        return filtered;
+      }
+
+      function updateSortIndicators() {
+        document.querySelectorAll('.sort-indicator').forEach((el) => {
+          el.textContent = '';
+        });
+        const active = document.getElementById(`sort-${state.sortField}`);
+        if (active) {
+          active.textContent = state.sortDir === 'asc' ? '[ASC]' : '[DESC]';
+        }
+      }
+
+      function updateMetrics(visibleCount) {
+        metricTotal.textContent = String(SPECIMENS.length);
+        metricFilter.textContent = state.category;
+        metricVisible.textContent = String(visibleCount);
+        metricSaved.textContent = String(state.savedIds.length);
+        navSavedCount.textContent = `[${state.savedIds.length}]`;
+      }
+
+      function renderLedger() {
+        const list = getFilteredSortedSpecimens();
+        updateSortIndicators();
+        updateMetrics(list.length);
+
+        if (list.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="empty-state">
+                No archived specimens match the current filter criteria.
+              </td>
+            </tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map((item) => {
+          const isSaved = state.savedIds.includes(item.id);
+          const savedMark = isSaved ? ' [SAVED]' : '';
+          return `
+            <tr data-id="${item.id}" class="${isSaved ? 'row-saved' : ''}">
+              <td>${escapeHTML(item.ref)}<span class="mono" style="font-size:10px; color:var(--accent-oxblood);">${savedMark}</span></td>
+              <td>${escapeHTML(item.origin)}</td>
+              <td class="mono-cell">${escapeHTML(item.type)}</td>
+              <td class="mono-cell">${item.vph.toLocaleString()}</td>
+              <td class="mono-cell">${item.reserve}</td>
+              <td class="mono-cell">${item.year}</td>
+            </tr>`;
+        }).join('');
+
+        tbody.querySelectorAll('tr[data-id]').forEach((row) => {
+          row.addEventListener('click', () => {
+            openDossierModal(row.getAttribute('data-id'));
+          });
+        });
+      }
+
+      function renderWithSkeleton(delayMs) {
+        renderSkeletonRows(4);
+        window.setTimeout(() => {
+          renderLedger();
+        }, delayMs);
+      }
+
+      /* Filter Button Events */
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.category = btn.getAttribute('data-category');
+          renderWithSkeleton(220);
+        });
+      });
+
+      /* Live Search Input */
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderLedger();
+      });
+
+      /* Sortable Headers */
+      sortHeaders.forEach((th) => {
+        th.addEventListener('click', () => {
+          const field = th.getAttribute('data-sort');
+          if (state.sortField === field) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortField = field;
+            state.sortDir = 'asc';
+          }
+          renderLedger();
+        });
+      });
+
+      /* =========================================================================
+         SPECIMEN DOSSIER & SAVED READING LIST MODALS
+         ========================================================================= */
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+
+      document.querySelectorAll('.modal-overlay').forEach((overlay) => {
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) overlay.classList.remove('open');
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-overlay.open').forEach((m) => m.classList.remove('open'));
+        }
+      });
+
+      function openDossierModal(id) {
+        const item = SPECIMENS.find((s) => s.id === id);
+        if (!item) return;
+
+        const isSaved = state.savedIds.includes(item.id);
+        document.getElementById('dossier-title').textContent = item.ref;
+        document.getElementById('dossier-body').innerHTML = `
+          <div class="dossier-grid">
+            <div class="dossier-cell">
+              <span class="dossier-cell-label">Origin</span>
+              <span class="dossier-cell-val">${escapeHTML(item.origin)}</span>
+            </div>
+            <div class="dossier-cell">
+              <span class="dossier-cell-label">Classification</span>
+              <span class="dossier-cell-val">${escapeHTML(item.type)}</span>
+            </div>
+            <div class="dossier-cell">
+              <span class="dossier-cell-label">Frequency</span>
+              <span class="dossier-cell-val">${item.vph.toLocaleString()} vph (${(item.vph / 7200).toFixed(2)} Hz)</span>
+            </div>
+            <div class="dossier-cell">
+              <span class="dossier-cell-label">Power Reserve</span>
+              <span class="dossier-cell-val">${item.reserve} hours</span>
+            </div>
+            <div class="dossier-cell">
+              <span class="dossier-cell-label">Jewel Count</span>
+              <span class="dossier-cell-val">${item.jewels} jewels</span>
+            </div>
+            <div class="dossier-cell">
+              <span class="dossier-cell-label">Diameter / Year</span>
+              <span class="dossier-cell-val">${escapeHTML(item.diameter)} / ${item.year}</span>
+            </div>
+          </div>
+          <span class="field-label">Archival Notes</span>
+          <p style="margin-bottom:0;">${escapeHTML(item.notes)}</p>
+          <div class="modal-actions">
+            <button type="button" id="toggle-save-dossier-btn" class="btn-flat ${isSaved ? 'active' : ''}">
+              ${isSaved ? 'Remove from Reading List' : 'Save to Reading List'}
+            </button>
+          </div>
+        `;
+
+        document.getElementById('toggle-save-dossier-btn').addEventListener('click', () => {
+          toggleSavedSpecimen(item.id);
+          openDossierModal(item.id);
+        });
+
+        openModal('dossier-modal');
+      }
+
+      function toggleSavedSpecimen(id) {
+        if (state.savedIds.includes(id)) {
+          state.savedIds = state.savedIds.filter((s) => s !== id);
+        } else {
+          state.savedIds.push(id);
+        }
+        saveJSON(STORAGE_SAVED_KEY, state.savedIds);
+        renderLedger();
+      }
+
+      function renderSavedModal() {
+        const container = document.getElementById('saved-body');
+        const savedItems = SPECIMENS.filter((s) => state.savedIds.includes(s.id));
+
+        if (savedItems.length === 0) {
+          container.innerHTML = `<p class="muted mono" style="font-size:12px;">Your reading list is currently empty. Click any row in the Specimen Ledger to save a dossier.</p>`;
+        } else {
+          container.innerHTML = savedItems.map((item) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--rule-light); gap:12px;">
+              <div>
+                <div style="font-weight:600;">${escapeHTML(item.ref)}</div>
+                <div class="mono muted" style="font-size:11px;">${escapeHTML(item.origin)} &middot; ${item.vph.toLocaleString()} vph &middot; ${item.year}</div>
+              </div>
+              <button type="button" class="btn-flat" data-remove-saved="${item.id}">Remove</button>
+            </div>
+          `).join('');
+
+          container.querySelectorAll('[data-remove-saved]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              toggleSavedSpecimen(btn.getAttribute('data-remove-saved'));
+              renderSavedModal();
+            });
+          });
+        }
+        openModal('saved-modal');
+      }
+
+      document.getElementById('open-saved-btn').addEventListener('click', renderSavedModal);
+      document.getElementById('open-tos-btn').addEventListener('click', () => openModal('tos-modal'));
+      document.getElementById('open-privacy-btn').addEventListener('click', () => openModal('privacy-modal'));
+
+      /* =========================================================================
+         CALIBRE LAB: BEAT RATE CALCULATOR & LIVE SVG OSCILLATION
+         ========================================================================= */
+      const vphButtons = document.querySelectorAll('#vph-selector .btn-flat');
+      const driftRange = document.getElementById('drift-range');
+      const driftInput = document.getElementById('drift-input');
+      const wheelGroup = document.getElementById('balance-wheel-group');
+
+      function updateTelemetry() {
+        const hz = state.vph / 7200;
+        const bps = state.vph / 3600;
+        const tickMs = 1000 / bps;
+        const weekDrift = state.drift * 7;
+        const monthDrift = state.drift * 30;
+        const formatDrift = (val) => `${val > 0 ? '+' : ''}${val.toFixed(1)} sec`;
+
+        document.getElementById('tel-hz').textContent = `${hz.toFixed(2)} Hz`;
+        document.getElementById('tel-bps').textContent = `${bps.toFixed(1)} beats/sec`;
+        document.getElementById('tel-ms').textContent = `${tickMs.toFixed(2)} ms`;
+        document.getElementById('tel-week').textContent = formatDrift(weekDrift);
+        document.getElementById('tel-month').textContent = formatDrift(monthDrift);
+
+        const coscEl = document.getElementById('tel-cosc');
+        if (state.drift >= -4 && state.drift <= 6) {
+          coscEl.textContent = 'Within Tolerance';
+          coscEl.className = 'accent';
+        } else {
+          coscEl.textContent = 'Outside Tolerance';
+          coscEl.className = 'muted';
+        }
+
+        document.getElementById('lab-svg-caption').textContent =
+          `${state.vph.toLocaleString()} vph · ${bps.toFixed(1)} semi-oscillations per second`;
+      }
+
+      vphButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          vphButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.vph = Number(btn.getAttribute('data-vph'));
+          updateTelemetry();
+        });
+      });
+
+      driftRange.addEventListener('input', (e) => {
+        state.drift = Number(e.target.value);
+        driftInput.value = String(state.drift);
+        updateTelemetry();
+      });
+
+      driftInput.addEventListener('input', (e) => {
+        let val = Number(e.target.value);
+        if (Number.isNaN(val)) val = 0;
+        state.drift = val;
+        if (val >= -30 && val <= 30) {
+          driftRange.value = String(val);
+        }
+        updateTelemetry();
+      });
+
+      let startTime = null;
+      function animateBalanceWheel(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsedSec = (timestamp - startTime) / 1000;
+        const hz = state.vph / 7200;
+        /* Harmonic oscillation sweeping +-24 degrees for crisp legibility */
+        const angle = Math.sin(elapsedSec * hz * Math.PI * 2) * 24;
+        if (wheelGroup) {
+          wheelGroup.setAttribute('transform', `rotate(${angle.toFixed(2)} 120 120)`);
+        }
+        window.requestAnimationFrame(animateBalanceWheel);
+      }
+
+      /* =========================================================================
+         CLIENT-SIDE SERVICE LOG FORM WITH VALIDATION
+         ========================================================================= */
+      const logForm = document.getElementById('service-log-form');
+      const logList = document.getElementById('log-list');
+      const logCount = document.getElementById('log-count');
+      const formStatus = document.getElementById('form-status');
+
+      function renderLogs() {
+        logCount.textContent = String(state.logs.length);
+        if (state.logs.length === 0) {
+          logList.innerHTML = `<div class="log-item"><p class="mono muted" style="font-size:12px; margin:0;">No inspection entries recorded.</p></div>`;
+          return;
+        }
+        logList.innerHTML = state.logs.map((entry) => `
+          <article class="log-item">
+            <div class="log-item-head">
+              <span class="log-item-ref">${escapeHTML(entry.ref)} &middot; ${escapeHTML(entry.category)}</span>
+              <span class="log-item-date">${escapeHTML(entry.date)}</span>
+            </div>
+            <p class="log-item-note">${escapeHTML(entry.notes)}</p>
+          </article>
+        `).join('');
+      }
+
+      logForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const refInput = document.getElementById('log-ref');
+        const catInput = document.getElementById('log-category');
+        const notesInput = document.getElementById('log-notes');
+
+        const refVal = refInput.value.trim();
+        const catVal = catInput.value.trim();
+        const notesVal = notesInput.value.trim();
+
+        let valid = true;
+
+        const errRef = document.getElementById('err-ref');
+        const errCat = document.getElementById('err-category');
+        const errNotes = document.getElementById('err-notes');
+
+        if (refVal.length < 3) {
+          errRef.classList.add('visible');
+          valid = false;
+        } else {
+          errRef.classList.remove('visible');
+        }
+
+        if (!catVal) {
+          errCat.classList.add('visible');
+          valid = false;
+        } else {
+          errCat.classList.remove('visible');
+        }
+
+        if (notesVal.length < 10) {
+          errNotes.classList.add('visible');
+          valid = false;
+        } else {
+          errNotes.classList.remove('visible');
+        }
+
+        if (!valid) {
+          formStatus.textContent = 'Validation failed: please review highlighted fields.';
+          return;
+        }
+
+        const today = new Date().toISOString().slice(0, 10);
+        state.logs.unshift({
+          id: `log-${Date.now()}`,
+          ref: refVal,
+          category: catVal,
+          date: today,
+          notes: notesVal
+        });
+
+        saveJSON(STORAGE_LOGS_KEY, state.logs);
+        renderLogs();
+        logForm.reset();
+        formStatus.textContent = 'Entry recorded and persisted to localStorage.';
+      });
+
+      document.getElementById('clear-logs-btn').addEventListener('click', () => {
+        state.logs = DEFAULT_LOGS.slice();
+        saveJSON(STORAGE_LOGS_KEY, state.logs);
+        renderLogs();
+        formStatus.textContent = 'Bench log restored to default archival entries.';
+      });
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* =========================================================================
+         INITIALIZATION
+         ========================================================================= */
+      updateTelemetry();
+      renderLogs();
+      renderWithSkeleton(450);
+      window.requestAnimationFrame(animateBalanceWheel);
+
+    })();
+  </script>
+</body>
+</html>
