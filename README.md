@@ -1,4 +1,4 @@
-# horology-bench
+# Horology Bench
 
 A single-file browser archive for indexing historical mechanical watch calibres, simulating escapement beat rates, and recording bench inspection notes—all without a build step, bundler, or backend server.
 
